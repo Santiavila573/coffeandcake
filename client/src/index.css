@@ -1,0 +1,513 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── CSS Houdini @property (2026 standard) ──────────────────── */
+@property --glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --shimmer-pos {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -30%;
+}
+
+@property --orb-opacity {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer base {
+  :root {
+    --scrollbar-thumb: #7b4a2d;
+    --scrollbar-track: #1a0e07;
+    --brand: #c4885a;
+    --brand-dim: rgba(196, 136, 90, 0.15);
+    --brand-glow: rgba(196, 136, 90, 0.35);
+    --surface: #1a0e07;
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-circ: cubic-bezier(0, 0.55, 0.45, 1);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply font-sans bg-brown-950 text-brown-100 antialiased;
+    overflow-x: hidden;
+    cursor: none;
+    /* replaced by CustomCursor */
+  }
+
+  /* Better selection */
+  ::selection {
+    background: rgba(196, 136, 90, 0.28);
+    color: #fdf6ec;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--brand) 0%, #7b4a2d 100%);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--brand);
+  }
+
+  h1 {
+    @apply font-serif italic font-bold tracking-tight;
+  }
+}
+
+@layer components {
+  .section-pad {
+    @apply py-16 md:py-20 xl:py-24 px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-title {
+    @apply font-serif italic text-3xl md:text-4xl xl:text-5xl font-bold text-brown-50 leading-tight tracking-tight;
+  }
+
+  .section-subtitle {
+    @apply text-brown-300 text-lg mt-3 max-w-2xl mx-auto;
+  }
+
+  .divider {
+    @apply w-14 h-0.5 bg-brown-300 rounded-full mx-auto my-4;
+  }
+
+  /* ── Glass 2026 — animated border on hover ── */
+  .glass {
+    @apply bg-white/[0.04] backdrop-blur-xl border border-white/[0.08] rounded-2xl;
+    transition: background 0.4s var(--ease-expo),
+      box-shadow 0.4s var(--ease-expo);
+    position: relative;
+  }
+
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--glow-angle),
+        transparent 0%,
+        rgba(196, 136, 90, 0.6) 20%,
+        transparent 40%);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    animation: border-spin 4s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glass:hover::before {
+    opacity: 1;
+  }
+
+  .glass:hover {
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow:
+      0 0 0 1px rgba(196, 136, 90, 0.12),
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      0 0 64px rgba(196, 136, 90, 0.06);
+  }
+
+  .glass>* {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Animated gradient border (standalone) ── */
+  .border-glow {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .border-glow::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--glow-angle),
+        #c4885a, #8b5a2b, #f0c080, #c4885a);
+    animation: border-spin 3s linear infinite;
+    z-index: -1;
+    opacity: 0.7;
+  }
+
+  .border-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--surface);
+    z-index: -1;
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-7 py-3.5 bg-brown-300 text-brown-950 font-semibold rounded-full transition-all;
+    transition-duration: 0.35s;
+    transition-timing-function: var(--ease-expo);
+    box-shadow: 0 0 0 0 rgba(196, 136, 90, 0);
+  }
+
+  .btn-primary:hover {
+    background: #d4a070;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(196, 136, 90, 0.35), 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center gap-2 px-7 py-3.5 border-2 border-brown-300/70 text-brown-300 font-semibold rounded-full;
+    transition: all 0.35s var(--ease-expo);
+  }
+
+  .btn-outline:hover {
+    background: rgba(196, 136, 90, 0.1);
+    border-color: rgba(196, 136, 90, 0.9);
+    transform: translateY(-2px);
+  }
+
+  /* ── Input — focus glow ring ── */
+  .input {
+    @apply w-full px-4 py-3 rounded-xl bg-brown-900/60 border border-brown-700/50 text-brown-100 placeholder-brown-500 focus:outline-none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    box-shadow: 0 0 0 0 rgba(196, 136, 90, 0);
+  }
+
+  .input:focus {
+    border-color: rgba(196, 136, 90, 0.7);
+    background: rgba(26, 14, 7, 0.8);
+    box-shadow:
+      0 0 0 3px rgba(196, 136, 90, 0.15),
+      0 0 20px rgba(196, 136, 90, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* ── Badge ── */
+  .badge {
+    @apply text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wide;
+  }
+
+  /* ── Grain overlay ── */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Skeleton shimmer ── */
+  .shimmer {
+    background: linear-gradient(105deg,
+        rgba(255, 255, 255, 0.03) 30%,
+        rgba(255, 255, 255, 0.10) 50%,
+        rgba(255, 255, 255, 0.03) 70%);
+    background-size: 300% 100%;
+    animation: shimmer 2s infinite;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #e8d5b0 0%, #c4885a 40%, #d4a070 100%);
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ── Blur reveal (2026 signature entrance) ── */
+  .blur-reveal {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(20px);
+    animation: blur-reveal 0.8s var(--ease-expo) forwards;
+  }
+
+  /* ── Stagger delays ── */
+  .delay-0 {
+    animation-delay: 0ms;
+  }
+
+  .delay-100 {
+    animation-delay: 100ms;
+  }
+
+  .delay-200 {
+    animation-delay: 200ms;
+  }
+
+  .delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .delay-400 {
+    animation-delay: 400ms;
+  }
+
+  .delay-500 {
+    animation-delay: 500ms;
+  }
+
+  .delay-600 {
+    animation-delay: 600ms;
+  }
+
+  /* ── Float ── */
+  .animate-float {
+    animation: float 5s ease-in-out infinite;
+  }
+
+  .animate-float-slow {
+    animation: float 7s ease-in-out infinite;
+  }
+
+  .animate-float-delay {
+    animation: float 5s ease-in-out 1.5s infinite;
+  }
+
+  /* ── Breathe ── */
+  .animate-breathe {
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  /* ── Glow pulse ── */
+  .animate-glow-pulse {
+    animation: glow-pulse 2.5s ease-in-out infinite;
+  }
+
+  /* ── Wiggle ── */
+  .animate-wiggle {
+    animation: wiggle 0.55s var(--ease-back);
+  }
+
+  /* ── Magnetic container ── */
+  .magnetic {
+    transition: transform 0.3s var(--ease-back);
+  }
+}
+
+/* ─── Keyframes ─────────────────────────────────────────────── */
+@keyframes border-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+@keyframes blur-reveal {
+  0% {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(22px);
+  }
+
+  60% {
+    opacity: 1;
+    filter: blur(2px);
+    transform: translateY(-2px);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+
+  33% {
+    transform: translateY(-12px) rotate(1deg);
+  }
+
+  66% {
+    transform: translateY(-6px) rotate(-0.5deg);
+  }
+}
+
+@keyframes breathe {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes glow-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(196, 136, 90, 0.7);
+  }
+
+  50% {
+    box-shadow: 0 0 0 12px rgba(196, 136, 90, 0);
+  }
+}
+
+@keyframes wiggle {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  20% {
+    transform: rotate(-15deg) scale(1.1);
+  }
+
+  40% {
+    transform: rotate(13deg) scale(1.05);
+  }
+
+  60% {
+    transform: rotate(-8deg) scale(1.02);
+  }
+
+  80% {
+    transform: rotate(6deg) scale(1.01);
+  }
+
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Scroll progress bar color shift ── */
+@keyframes progress-glow {
+  0% {
+    filter: drop-shadow(0 0 6px rgba(196, 136, 90, 0.8));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 12px rgba(220, 160, 100, 1));
+  }
+
+  100% {
+    filter: drop-shadow(0 0 6px rgba(196, 136, 90, 0.8));
+  }
+}
+
+/* ── Ambient particle drift ── */
+@keyframes particle-drift {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.6;
+  }
+
+  90% {
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: translateY(-80vh) translateX(20px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* ── Text reveal clip ── */
+@keyframes text-clip-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
